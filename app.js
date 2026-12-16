@@ -3,7 +3,7 @@
 //  （這個檔案是由 src/ 資料夾裡的分段檔合併而成）
 // ============================================================
 import { firebaseConfig } from './config.js';
-import * as D from './data.js?v=11281521';
+import * as D from './data.js?v=12161810';
 import { createStore } from './store.js?v=11211647';
 
 const S = {
@@ -8719,7 +8719,9 @@ function hotTeaseBadge() { const f = teaseForMe(), b = teaseBy(); return (f && f
 ACT.hotTease = () => {
   const m = openModal('', { center: true, cls: 'hot-zone hz-tease' });
   const p = partner() || (trialOpen() ? me() : null);   // 測試期間：自己派給自己、自己回自己
-  let pickT = pick(D.HOT_TEASE), rerolls = 2;
+  // 題庫＝內建的＋你們自己寫過的（12/16）
+  const teasePool = () => [...new Set([...D.HOT_TEASE, ...hotDocs('teaseMine').map((d) => d.text)])];
+  let pickT = pick(teasePool()), rerolls = 2, writing = false;
   const draw = () => {
     const f = teaseForMe(), b = teaseBy();
     const mine = f ? `<div class="tz-card"><div class="sig-h">${esc(nick(f.from))} 派給你的</div><div class="tz-t">${esc(f.text)}</div>
@@ -8730,12 +8732,26 @@ ACT.hotTease = () => {
         ${b.status === 'checked' ? `<div class="tz-ok">${hotStampSVG()}<span>已經驗收</span></div>`
         : `<button class="btn block ${b.status === 'done' ? 'hot-btn' : 'ghost'}" id="tz-check">${b.status === 'done' ? `${esc(nick(p))} 說做了，驗收通過` : '他做到了，驗收通過'}</button>`}</div>`
       : `<div class="tz-card new"><div class="sig-h">派一張給 ${esc(nick(p))}</div><div class="tz-t" id="tz-pick">${esc(pickT)}</div>
-        <div class="btn-row"><button class="btn ghost" id="tz-re" ${rerolls ? '' : 'disabled'}>換一張${rerolls ? `（還可以換 ${rerolls} 次）` : ''}</button><button class="btn hot-btn" id="tz-send">就派這張</button></div></div>`;
+        <div class="btn-row"><button class="btn ghost" id="tz-re" ${rerolls ? '' : 'disabled'}>換一張${rerolls ? `（還可以換 ${rerolls} 次）` : ''}</button><button class="btn hot-btn" id="tz-send">就派這張</button></div>
+        <button class="link tz-own" id="tz-own"><i data-ic="edit"></i> 不用抽，我自己寫一張</button></div>`;
+    const ownCard = `<div class="tz-card new"><div class="sig-h">自己寫一張給 ${esc(nick(p))}</div>
+        <textarea id="tz-txt" class="tz-txt" rows="3" maxlength="80" placeholder="例如：今天下班前傳一張……"></textarea>
+        <p class="small muted" style="margin:4px 0 8px">寫的會一起放進題庫，以後也可能被抽到</p>
+        <div class="btn-row"><button class="btn ghost" id="tz-back">回去抽</button><button class="btn hot-btn" id="tz-sendown">派出去</button></div></div>`;
+    const theirsOut = !b && writing ? ownCard : theirs;
     keepScroll(m, () => {
-      m.querySelector('.modal').innerHTML = `${mhead('<i data-ic="letter"></i> 撩撥任務')}<p class="small muted" style="margin:0 0 8px">早上互相派一張，白天偷偷做，晚上派的人驗收。做到的人蓋一個火辣印章</p>${mine}${theirs}
+      m.querySelector('.modal').innerHTML = `${mhead('<i data-ic="letter"></i> 撩撥任務')}<p class="small muted" style="margin:0 0 8px">早上互相派一張，白天偷偷做，晚上派的人驗收。做到的人蓋一個火辣印章</p>${mine}${theirsOut}
         <div class="center hz-links"><button class="link" data-act="hotWallet"><i data-ic="stamp"></i> 火辣票夾（印章 ${hotStamps(me()).length} 個）</button></div>`;
     });
-    $('#tz-re', m) && ($('#tz-re', m).onclick = () => { if (!rerolls) return; rerolls--; let n = pickT; while (n === pickT) n = pick(D.HOT_TEASE); pickT = n; sfx('pop'); draw(); });
+    $('#tz-re', m) && ($('#tz-re', m).onclick = () => { if (!rerolls) return; rerolls--; let n = pickT; while (n === pickT) n = pick(teasePool()); pickT = n; sfx('pop'); draw(); });
+    $('#tz-own', m) && ($('#tz-own', m).onclick = () => { writing = true; draw(); setTimeout(() => $('#tz-txt', m) && $('#tz-txt', m).focus(), 50); });
+    $('#tz-back', m) && ($('#tz-back', m).onclick = () => { writing = false; draw(); });
+    $('#tz-sendown', m) && ($('#tz-sendown', m).onclick = () => {
+      const t = $('#tz-txt', m).value.trim(); if (!t) { toast('先寫一下任務'); return; }
+      fire(col('hot').add({ type: 'tease', day: dkey(), from: me(), to: p, text: t, own: true, status: 'sent', at: now() }));
+      if (!teasePool().includes(t)) fire(col('hot').add({ type: 'teaseMine', text: t, by: me(), at: now() }));
+      writing = false; sfx('chime'); toast('派出去了'); setTimeout(draw, 150);
+    });
     $('#tz-send', m) && ($('#tz-send', m).onclick = () => { fire(col('hot').add({ type: 'tease', day: dkey(), from: me(), to: p, text: pickT, status: 'sent', at: now() })); sfx('chime'); toast('派出去了'); setTimeout(draw, 150); });
     $('#tz-did', m) && ($('#tz-did', m).onclick = () => { fire(col('hot').update(teaseForMe().id, { status: 'done', doneAt: now() })); sfx('pop'); setTimeout(draw, 150); });
     $('#tz-check', m) && ($('#tz-check', m).onclick = () => {
