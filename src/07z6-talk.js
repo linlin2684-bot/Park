@@ -185,8 +185,7 @@ function talkPopup() {
   if (document.querySelector('.modal-back, .anniv-intro, .tour, .story')) return;
   const x = talks().find((t) => talkOpen(t) && !(t.ready || {})[me()] && !talkPopped.has(t.id));
   if (!x) return;
-  talkPopped.add(x.id);
-  setTimeout(() => ACT.talkRitual({ dataset: { id: x.id } }), 900);
+  setTimeout(() => { if (talkPopped.has(x.id) || document.querySelector('.modal-back, .anniv-intro, .tour, .story')) return; talkPopped.add(x.id); ACT.talkRitual({ dataset: { id: x.id } }); }, 900);
 }
 { const _dr = doRender; doRender = function () { _dr(); talkPopup(); }; }
 setInterval(() => { if (S.couple && talks().some((t) => t.kind === 'bad' && t.pauseUntil && Math.abs(t.pauseUntil - now()) < 16000)) render(); }, 15000);

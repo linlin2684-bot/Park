@@ -275,7 +275,7 @@ ACT.cdEdit = () => {
 };
 
 const todoRow = (t) => `<div class="todo-item"><span class="ti">${t.icon}</span><span class="grow">${esc(t.text)}</span>
-      <button class="btn sm" data-act="${t.act}" ${t.id ? `data-id="${t.id}"` : ''} ${t.tab ? `data-tab="${t.tab}"` : ''}>${t.btn}</button></div>`;
+      <button class="btn sm" data-act="${t.act}" ${t.id ? `data-id="${t.id}"` : ''} ${t.tab ? `data-tab="${t.tab}"` : ''} ${t.k ? `data-k="${t.k}"` : ''}>${t.btn}</button></div>`;
 // 圖騰：圓形徽章裡坐著等你的小小黑
 function waitEmblem() {
   return `<svg viewBox="-44 -44 88 88" class="wait-svg"><circle r="41" class="hall-c1"/><circle r="35" class="hall-c2"/>
