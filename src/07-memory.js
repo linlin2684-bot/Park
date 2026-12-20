@@ -334,7 +334,10 @@ function memAch() {
   const tiers = { b: '銅', s: '銀', g: '金' };
   const cnt = (t) => D.ACHIEVEMENTS.filter((a) => a.tier === t && got.has(a.id)).length;
   const tot = (t) => D.ACHIEVEMENTS.filter((a) => a.tier === t).length;
-  const sorted = [...D.ACHIEVEMENTS].sort((a, b) => (got.has(b.id) ? 1 : 0) - (got.has(a.id) ? 1 : 0));
+  // 排序：解鎖的在前；沒解鎖的，同一條線上一階已經解鎖的（下一步）排前面；同一類的放在一起、由小到大
+  const ord = (a) => got.has(a.id) ? 0 : D.ACHIEVEMENTS.some((x) => x.m === a.m && x.goal < a.goal && got.has(x.id)) ? 1 : 2;
+  const grp = {}; D.ACHIEVEMENTS.forEach((a, i) => { if (!(a.m in grp)) grp[a.m] = i; });
+  const sorted = [...D.ACHIEVEMENTS].sort((a, b) => ord(a) - ord(b) || grp[a.m] - grp[b.m] || a.goal - b.goal);
   return `<div class="card center"><div class="fund-num">${got.size}</div><div class="small muted">我們一起解鎖的成就</div>
       <div class="row" style="justify-content:center;gap:16px;margin-top:8px">${['g', 's', 'b'].map((t) => `<span class="ach-tier t-${t}">${tiers[t]} ${cnt(t)}</span>`).join('')}</div></div>
     <div class="ach-grid">${sorted.map((a) => {

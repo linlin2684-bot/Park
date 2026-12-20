@@ -488,12 +488,15 @@ function walletBook() {
     ...ms.map((u) => ({ key: `wish:${u}`, series: WISH_SERIES, title: `${nick(u)}的許願卡`, owner: u })),
     { key: '節日系列', series: '節日系列', title: '節日系列' },
     { key: '旅行系列', series: '旅行系列', title: '旅行系列' },
+    ...(BOOK_META['存錢系列'] ? [{ key: '存錢系列', series: '存錢系列', title: '存錢系列' }] : []),
     { key: '約會系列', series: '約會系列', title: '約會系列' },
     { key: '小小黑系列', series: '小小黑系列', title: '小小黑系列' },
     { key: '想你系列', series: '想你系列', title: '想你系列' },
     { key: '成就系列', series: '成就系列', title: '成就系列' },
     ...Object.keys(groups).filter((k) => !k.startsWith('wish:') && !k.startsWith('bday:') && !BOOK_META[k]).map((k) => ({ key: k, series: k, title: k })),
   ];
+  // 有卡的本子排前面，還沒拿到卡的排後面（同一組裡照原本順序）
+  books.sort((a, b) => (((groups[b.key] || []).length ? 1 : 0) - ((groups[a.key] || []).length ? 1 : 0)));
   const toc = [];
   const html = books.map((b, bi) => {
     const meta = BOOK_META[b.series] || BOOK_META['節日系列'];
