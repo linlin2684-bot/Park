@@ -598,7 +598,7 @@ function stampCardHTML() {
     <h3><i data-ic="stamp"></i> 集點章 <span class="sub">已集滿 ${Math.floor(n / per)} 張</span></h3>
     ${(() => { const recs = list('points').filter((p) => p.uid === me() && p.tag === 'stamp').sort((a, b) => a.at - b.at).slice(n - filled);
       return `<div class="stamp-sheet emb-C">${Array.from({ length: per }, (_, i) => `<div class="stamp-slot ${i < filled ? 'on' : ''}">${i < filled ? stampHTML(recs[i]) : `<span>${i + 1}</span>`}</div>`).join('')}</div>`; })()}
-    <p class="small muted" style="margin:8px 0">集滿 ${per} 個章送一張扭蛋券${recent ? ` · 最近：${esc(recent.reason.replace('蓋章：', ''))}` : ''}</p>
+    <p class="small muted" style="margin:8px 0">集滿 ${per} 個章送一張扭蛋券${recent ? ` · 最近：${esc(recent.reason.replace('蓋章：', '').replace('約會：', '約會・'))}` : ''}</p>
     <button class="btn block" data-act="giveStamp">幫 ${esc(nick(partner()))} 蓋一個章</button>
   </div>`;
 }
@@ -607,8 +607,22 @@ ACT.giveStamp = () => {
   const reasons = ['做家事', '好貼心', '哄我開心', '準時不遲到', '煮飯給我吃', '今天好可愛', '有乖乖', '幫我很多忙'];
   const m = openModal(`${mhead(`幫 ${esc(nick(p))} 蓋章`)}
     <p class="small muted" style="margin-top:0">為什麼要蓋這個章？</p>
+    <button class="quiz-opt" id="gs-date"><i data-ic="heart"></i> 約會（兩個人都蓋）</button>
     ${reasons.map((r) => `<button class="quiz-opt" data-r="${esc(r)}">${esc(r)}</button>`).join('')}
     <button class="quiz-opt" data-r=""><i data-ic="edit"></i> 自己寫…</button>`, { center: true });
+  // 12/20：沒寫在約會分頁的小約會，也可以直接蓋約會章（兩個人各一個）
+  $('#gs-date', m).onclick = () => {
+    closeModal(m);
+    const m2 = openModal(`${mhead('蓋一個約會章')}<p class="small muted" style="margin-top:0">這次是什麼約會？可以不寫</p>
+      <input id="gd-in" maxlength="20" placeholder="例如：吃宵夜"><div class="btn-row"><button class="btn" id="gd-ok">蓋章</button></div>`, { center: true });
+    $('#gd-ok', m2).onclick = async (e) => {
+      e.currentTarget.disabled = true;
+      const t = $('#gd-in', m2).value.trim() || '小約會';
+      closeModal(m2);
+      for (const u of S.couple.members) await addStamp(u, '約會：' + t, { notifyText: `${u === me() ? '你們' : nick(me()) + '和你'}都拿到一個約會章 💌` });
+      petXP(3); sfx('stamp'); vibrate(50); toast('兩個人都拿到一個約會章');
+    };
+  };
   $$('[data-r]', m).forEach((b) => b.onclick = async () => {
     let r = b.dataset.r;
     if (!r) { closeModal(m); r = await promptBox('蓋章的原因', { placeholder: '例如：幫我按摩' }); if (!r) return; }
