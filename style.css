@@ -2612,3 +2612,23 @@ html[data-theme="night"] .td-g, html[data-theme="night"] .tc-same { background: 
 .gacha-row .gw-box small { font-size: 12px; font-weight: 700; }
 .gacha-row .gw-box .badge-dot { top: 10px; right: 10px; }
 .back-play { background: none; border: 0; color: var(--muted); font-size: 14px; font-weight: 700; padding: 4px 2px 0; }
+
+/* ===== 小動物送心情（12/20） ===== */
+.cat-stroll.mood-courier { animation: mcIn 2.6s ease-out forwards; z-index: 45; pointer-events: auto; }
+.cat-stroll.mood-courier.bad { animation-duration: 4.2s; }
+.cat-stroll.mood-courier.here { animation: none; left: calc(50% - 40px); }
+@keyframes mcIn { to { left: calc(50% - 40px); } }
+.mood-courier .fx-anim, .mood-courier > svg, .mood-courier .cat-svg { animation: mcBob 1.4s ease-in-out 2.6s infinite; }
+.mood-courier.bad .cat-svg { animation: mcBob 2.4s ease-in-out 4.2s infinite; }
+@keyframes mcBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+.mc-card { position: absolute; translate: -35% -40%; transform: rotate(12deg); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); animation: mcSway 1.6s ease-in-out infinite; }
+.mood-courier.bad .mc-card { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .2)) saturate(.8); animation-duration: 2.6s; }
+@keyframes mcSway { 0%, 100% { transform: rotate(12deg); } 50% { transform: rotate(4deg); } }
+.mc-card .emo-b { pointer-events: none; }
+.mc-n { position: absolute; top: -10px; right: -12px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; font-size: 9.5px !important; line-height: 15px !important; background: var(--accent); color: #fff; font: 700 11px/18px var(--sans, sans-serif); font-style: normal; text-align: center; }
+.mc-say { position: absolute; bottom: calc(100% + 6px); left: 50%; translate: -50% 0; white-space: nowrap; background: var(--card); color: var(--ink); border-radius: 14px; padding: 7px 12px; font-size: 13px; font-weight: 700; box-shadow: 0 4px 14px rgba(0, 0, 0, .15); opacity: 0; animation: mcSay .4s ease 2.6s forwards; text-align: center; }
+.mood-courier.bad .mc-say { animation-delay: 4.2s; }
+.mood-courier.here .mc-say { animation-delay: 0s; }
+.mc-say small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+.mc-say::after { content: ''; position: absolute; top: 100%; left: 50%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--card); }
+@keyframes mcSay { from { opacity: 0; translate: -50% 4px; } to { opacity: 1; translate: -50% 0; } }
