@@ -318,6 +318,6 @@ function topicDraft(k) {
     for (const text of lines) await col('pacts').add({ text, topic: k, by: me(), agree: { [me()]: now() }, at: now(), fromTalk: '', okAt: 0, fromTopic: k });
     await notify(p, 'pact', `${nick(me())} 寫了 ${lines.length} 條約定，要同意嗎？`, tp.name);
     closeModal(m); sfx('pop'); toast(`送給${nick(p)}了`); render();
-    if (typeof topicSaveAsk === 'function' && k === 'money') topicSaveAsk(agree);
+    if (typeof topicSaveAsk === 'function' && k === 'money') topicSaveAsk(agree, lines);
   };
 }

@@ -2572,3 +2572,31 @@ html[data-theme="night"] .wk-ans.me { background: #3a1c26; } html[data-theme="ni
 html[data-theme="night"] .td-g, html[data-theme="night"] .tc-same { background: #1d3527; color: #a9dcbc; }
 .td-d { background: var(--card2); border-radius: 14px; padding: 9px 12px; margin-bottom: 6px; font-size: 13.5px; }
 .td-who { font-size: 11px; } .td-who.me { color: #d9485f; } .td-who.him { color: #b07a1e; }
+
+/* ===== 溝通區第 3 批：一起存錢（12/20） ===== */
+.save-tile .ic-medal { margin-bottom: 4px; }
+.sv-goal { display: flex; gap: 12px; align-items: center; padding: 14px; margin-bottom: 10px; width: 100%; text-align: left; }
+.sv-name { font-family: var(--serif); font-weight: 800; font-size: 16px; }
+.sv-amt { font-size: 20px; font-weight: 800; color: var(--accent); margin: 2px 0; }
+.sv-done { font-size: 10.5px; padding: 2px 8px; background: #e3f4ea !important; color: #3f8f63 !important; vertical-align: 2px; }
+.sv-new { border-style: dashed !important; }
+.sv-top { display: flex; align-items: center; gap: 16px; justify-content: center; margin: 4px 0 10px; }
+.sv-big { font-size: 30px; font-weight: 900; color: var(--accent); font-family: var(--serif); }
+.sv-full { text-align: center; color: #3f8f63; font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+.sv-h { font-family: var(--serif); font-weight: 800; margin: 10px 0 2px; }
+.sv-rec { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+.sv-rec.mine { cursor: pointer; }
+.sv-in { color: var(--accent); } .sv-out { color: #a07f87; }
+.sv-lines { background: var(--soft, rgba(0,0,0,.03)); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-top: 10px; }
+.save-jar .sj-fill { transition: y .8s ease; }
+#jar.bounce, .sv-short span.bounce { display: inline-block; animation: svBounce .6s ease; }
+@keyframes svBounce { 0% { transform: scale(1); } 35% { transform: scale(1.08, .94); } 70% { transform: scale(.97, 1.04); } 100% { transform: scale(1); } }
+.sv-cele { position: relative; text-align: center; padding-top: 6px; overflow: hidden; }
+.sv-cele h2 { font-size: 22px; position: relative; margin: 0; }
+.sv-conf { position: absolute; inset: 0; pointer-events: none; }
+.sv-conf i { position: absolute; width: 7px; height: 11px; border-radius: 2px; opacity: .85; animation: svFall 2.4s ease-in-out infinite alternate; }
+@keyframes svFall { from { translate: 0 -6px; } to { translate: 0 8px; } }
+.sv-cardwrap { zoom: .62; pointer-events: none; position: relative; display: inline-block; }
+.sv-cheer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 6px; position: relative; }
+.sv-cheer > div { width: 22%; animation: svHop .9s ease-in-out infinite alternate; }
+@keyframes svHop { from { transform: translateY(0); } to { transform: translateY(-6px); } }
