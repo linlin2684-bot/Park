@@ -1534,7 +1534,7 @@ function renderTop() {
 function navBadges() {
   const b = { home: homeTodos().length, wallet: 0, play: 0, travel: 0, memory: 0 };
   b.wallet = list('cards').filter((c) => c.owner === me() && !c.scratched).length + list('wishes').filter((w) => w.status === 'pending' && w.by !== me()).length;
-  const q = todayQuiz(); if (q && !(q.answers || {})[me()]) b.play = 1;
+  const q = todayQuiz(); if (q && (q.answers || {})[me()] === undefined) b.play = 1;   // 12/20：答第一個選項（0）也算答過
   b.memory = list('capsules').filter((c) => c.openAt <= now() && !(c.opened || {})[me()]).length;
   return b;
 }
@@ -3156,7 +3156,7 @@ PAGES.play = {
   html() {
     const p = partner();
     const q = todayQuiz();
-    const quizNew = q ? !(q.answers || {})[me()] : true;
+    const quizNew = q ? (q.answers || {})[me()] === undefined : true;   // 12/20：答第一個選項（0）也算答過
     const fateUsed = (S.couple.spins || {})[me()] === weekKey();
     const bt = activeBattle();
     return `<div class="page-title"><h2><i data-ic="gacha"></i> 遊樂區</h2><span><i data-ic="coin"></i> ${balance(me())} 點${tickets(me()) ? ` · <i data-ic="ticket"></i> ${tickets(me())}` : ''}</span></div>
@@ -3167,7 +3167,7 @@ PAGES.play = {
       <button class="game-tile" data-act="fate"><span class="gi"><i data-ic="ferris" data-medal></i></span><b>命運轉盤</b><span>${fateUsed ? '這週轉過了' : '每週免費一次！'}</span>${fateUsed ? '' : '<span class="badge-dot">1</span>'}</button>
       <button class="game-tile" data-act="food"><span class="gi"><i data-ic="dining" data-medal></i></span><b>今天吃什麼</b><span>選擇障礙救星</span></button>
       <button class="game-tile" data-act="tod"><span class="gi"><i data-ic="dice" data-medal></i></span><b>真心話大冒險</b><span>輪流抽題，誰都逃不掉</span></button>
-      <button class="game-tile" data-act="quiz"><span class="gi"><i data-ic="minds" data-medal></i></span><b>默契問答</b><span>${quizNew ? '今天的題目來了' : (q && p && q.answers[p] ? '看結果' : '等對方作答')}</span>${quizNew ? '<span class="badge-dot">!</span>' : ''}</button>
+      <button class="game-tile" data-act="quiz"><span class="gi"><i data-ic="minds" data-medal></i></span><b>默契問答</b><span>${quizNew ? '今天的題目來了' : (q && p && q.answers[p] !== undefined ? '看結果' : '等對方作答')}</span>${quizNew ? '<span class="badge-dot">!</span>' : ''}</button>
       <button class="game-tile wide" data-act="dex"><span class="gi"><i data-ic="book" data-medal></i></span><div class="grow"><b>小動物圖鑑</b><br><span>已經遇到 ${dexCount()} 位朋友<br>牠們會路過首頁，也會來小小黑家值日</span></div><span style="font-size:22px">›</span></button>
       <button class="game-tile wide" data-act="battle"><span class="gi"><i data-ic="swords" data-medal></i></span><div class="grow"><b>對戰挑戰</b> ${daysLeftTxt(bt && bt.deadline ? bt.deadline : 0)}<br><span>${bt ? `${bt.status === 'pending' ? '等待接受' : '進行中'}：${esc(bt.task)}` : '每週 3 個挑戰，每人可換一題，比誰完成得多'}</span></div><span style="font-size:22px">›</span></button>
     </div>

@@ -374,7 +374,7 @@ function renderTop() {
 function navBadges() {
   const b = { home: homeTodos().length, wallet: 0, play: 0, travel: 0, memory: 0 };
   b.wallet = list('cards').filter((c) => c.owner === me() && !c.scratched).length + list('wishes').filter((w) => w.status === 'pending' && w.by !== me()).length;
-  const q = todayQuiz(); if (q && !(q.answers || {})[me()]) b.play = 1;
+  const q = todayQuiz(); if (q && (q.answers || {})[me()] === undefined) b.play = 1;   // 12/20：答第一個選項（0）也算答過
   b.memory = list('capsules').filter((c) => c.openAt <= now() && !(c.opened || {})[me()]).length;
   return b;
 }
