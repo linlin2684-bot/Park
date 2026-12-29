@@ -34,11 +34,14 @@ const DEEP_SEASONS = [
     '有什麼事情是你希望我更懂你一點的？',
     '你覺得這一年自己最大的改變是什麼？',
     '明年你最想對自己好的方式是什麼？',
+    '希望明年的此時……',   // 12/30 她加的
   ] },
 ];
 
 const deepQ = (d = new Date()) => Math.floor(d.getMonth() / 3);
 const deepId = (y, q, i) => `${y}-Q${q + 1}-${i}`;
+// 這一季結束前（例如冬季到 12/31 23:59）都可以改答案，打開了也可以改
+const deepEditable = (y, q) => new Date() < new Date(y, (q + 1) * 3, 1);
 
 function deepProgress(y = new Date().getFullYear(), q = deepQ()) {
   const ms = S.couple.members;
@@ -66,7 +69,7 @@ function memDeep() {
       for (let yy = y - 1; yy >= y - 5; yy--) { const pd = list('deep').find((x) => x.id === deepId(yy, q, i)); if (pd && pd.answers && pd.answers[me()] && (!p || pd.answers[p])) past.push([yy, pd.answers]); }
       return `<div class="card deep-q ${open ? 'open' : ''}">
         <div class="dq-n">Q${i + 1}</div><div class="dq-t">${esc(qt)}</div>
-        ${open ? `<div class="dq-a"><b>${avatar(me())} ${esc(nick(me()))}</b><p>${esc(mineA.text)}</p></div><div class="dq-a"><b>${avatar(p)} ${esc(nick(p))}</b><p>${esc(theirA.text)}</p></div>`
+        ${open ? `<div class="dq-a"><b>${avatar(me())} ${esc(nick(me()))}</b><p>${esc(mineA.text)}</p></div><div class="dq-a"><b>${avatar(p)} ${esc(nick(p))}</b><p>${esc(theirA.text)}</p></div>${deepEditable(y, q) ? `<div class="dq-edit"><span class="small muted">${new Date(y, (q + 1) * 3, 0).getMonth() + 1}/${new Date(y, (q + 1) * 3, 0).getDate()} 23:59 前都可以改</span><button class="btn sm ghost" data-act="deepAnswer" data-i="${i}">修改我的答案</button></div>` : ''}`
           : `<div class="dq-status small muted">${mineA ? `<i data-ic="lock"></i> 我寫好了，等 ${esc(nick(p) || '對方')}` : theirA ? `${esc(nick(p))} 寫好了，換你` : '兩個人都還沒寫'}</div>
              <button class="btn sm ${mineA ? 'ghost' : ''}" data-act="deepAnswer" data-i="${i}">${mineA ? '修改我的答案' : '寫答案'}</button>`}
         ${past.length ? `<button class="link dq-yrs" data-act="deepYears" data-q="${q}" data-i="${i}"><i data-ic="clock"></i> 看歷年回答（${past.length + (open ? 1 : 0)} 年）</button>` : ''}
@@ -78,6 +81,7 @@ ACT.deepAnswer = async (el) => {
   const y = new Date().getFullYear(), q = deepQ(), i = +el.dataset.i, id = deepId(y, q, i);
   const doc = list('deep').find((x) => x.id === id);
   const cur = doc && doc.answers && doc.answers[me()];
+  if (cur && !deepEditable(y, q)) return toast('這一季已經結束，不能改了');
   const v = await promptBox(DEEP_SEASONS[q].qs[i], { multiline: true, value: cur ? cur.text : '', placeholder: '慢慢寫，對方寫完才會看到', ok: '封好' });
   if (!v || !v.trim()) return;
   const ans = { text: v.trim(), at: now() };
@@ -87,6 +91,7 @@ ACT.deepAnswer = async (el) => {
   const theirs = doc && doc.answers && p && doc.answers[p];
   if (!cur) petXP(5);
   if (theirs && !cur) { toast('兩個人都寫好了，答案打開了'); sfx('chime'); if (p) await notify(p, 'deep', `季問答第 ${i + 1} 題，兩個人的答案打開了`); }
+  else if (cur && theirs) { toast('改好了'); if (p) await notify(p, 'deep', `${nick(me())} 改了季問答第 ${i + 1} 題的答案`); }
   else { toast('封好了，等對方寫完一起打開'); if (p && !cur) await notify(p, 'deep', `${nick(me())} 寫好季問答第 ${i + 1} 題了`); }
   // 本季全部一起揭曉：各 +20 點（只發一次）
   setTimeout(async () => {
